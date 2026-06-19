@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<ヘッド>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1。0">
+    <title>みんなでリアルタイム投票アプリ</title>
+    <スタイル>
+        body { font-family: sans-serif; text-align: center; padding: 50 px; background: #f0f2f5; }
+        .box { background: white; パディング: 30 px; border-radius: 10 px; 表示: インライン ブロック; box-shadow: 04 px 6 px rgba(0,0,0,0.1); }
+        button { font-size: 18 px、パディング: 10 px、マージン: 10 px、カーソル: ポインタ、ボーダー: なし、ボーダー radius: 5 px、背景: #007bff、カラー: ホワイト; }
+        ボタン:hover { background: #0056b3; }
+        .result { font-size: 24 px; font-weight: 太字; margin-top: 20 px; }
+    </style>
+</head>
+<本文>
+
+    <div class="box">
+        <h2>犬派？猫派？ どっちが好き？</h2>
+        
+        <button click="vote(' dog"">🐶 犬派に投票</button>
+        <button click="vote('cat"">🐱 猫派に投票</button>
+
+        <div class="result">
+            <p>🐶 犬派:<span id="dog-count">0</span>票</p>
+            <p>🐱 猫派:<span id="cat-count">0</span>票</p>
+        </div>
+    </div>
+
+    <script type="module">
+        「https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js 」から{initializeApp}をインポートします;
+        インポート{ getDatabase, ref, runTransaction, onValue} 
+        「https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js 」から;
+
+        // ⚠️ 【重要】ここに後であなたのFirebaseの設定（住所）を貼り付けます
+        const firebaseConfig = {
+              apiKey: "AIzaSyAKcicyPyr8-u-zhDPtwWwkD2AXGXhAXnc",
+              authDomain: "my-second-site-f8456.firebaseapp.com",
+              databaseURL: "https://my-second-site-f8456-default-rtdb.firebaseio.com",
+              projectId: "my-second-site-f8456",
+              storageBucket: "my-second-site-f8456.firebasestorage.app",
+              messagingSenderId: "518798934752",
+              appId: "1:518798934752:web:0a4ea52d4f55b5a6524685",
+              measurementId: "G-XPQ4Z7LGP1"
+        };
+
+        // Firebase を起動
+        const app = initializeApp (firebaseConfig);
+        const db = getDatabase(app);
+
+        // 1. データベースから現在の投票数をリアルタイムに読み込んで画面に表示する
+        onValue(ref(db, 'votes'), (snapshot) = {
+            const data = snapshot.val () | | { 犬:0、猫:0};
+            document.getElementById('dog-count')。innerText = data.dog || 0;
+            document.getElementById('cat-count')。innerText = data.cat || 0;
+        });
+
+        // 2. ボタンが押されたら、データを1増やす（投票する）関数
+        ウィンドウを表示します。vote = function(type) {
+            const voteRef = ref(db, `votes/${type}`);
+            // 他の人と同時にボタンを押してもデータがバグらないように安全に1増やす処理（トランザクション）
+            runTransaction(voteRef, (currentValue) = {
+                return (currentValue | 0) + 1;
+            });
+        };
+    </script>
+</body>
+</html>
